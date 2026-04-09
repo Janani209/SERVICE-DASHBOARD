@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Government Services Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:'Roboto',sans-serif;
+background:linear-gradient(rgba(5,5,20,.95),rgba(5,5,20,.95)),
+url("https://images.unsplash.com/photo-1588776814546-1ffcf47267d7");
+background-size:cover;
+background-attachment:fixed;
+color:#fff;
+}
+
+header{
+text-align:center;
+padding:2rem;
+background:rgba(0,0,0,.7);
+box-shadow:0 0 25px #00f2ff;
+}
+
+header h1{
+font-family:'Montserrat',sans-serif;
+font-size:2.6rem;
+text-shadow:0 0 10px #00f2ff,0 0 20px #ff00ff;
+}
+
+.language{margin-top:10px;}
+.language select{
+padding:6px 10px;border-radius:6px;background:#000;color:#00f2ff;border:1px solid #00f2ff;
+}
+
+.search{margin-top:12px;}
+.search input{
+padding:8px 14px;width:260px;border-radius:8px;border:1px solid #00f2ff;background:#000;color:#fff;
+}
+
+.services{max-width:1200px;margin:30px auto;padding:1rem}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:1.5rem
+}
+
+.card{
+border-radius:18px;
+padding:1.5rem;
+text-align:center;
+background:rgba(0,0,0,.7);
+border:2px solid #00f2ff;
+box-shadow:0 0 12px #00f2ff,0 0 25px #ff00ff;
+transition:all 0.3s ease;
+cursor:pointer;
+}
+
+.card.active{
+transform:scale(1.1);
+box-shadow:0 0 25px #00f2ff, 0 0 40px #ff00ff;
+border:2px solid #ff00ff;
+z-index:2;
+}
+
+.icon{font-size:2.6rem;margin-bottom:.4rem}
+.title{font-weight:bold;margin-bottom:.4rem;}
+
+.open,.videoBtn{
+display:inline-block;
+margin-top:6px;
+padding:.4rem 1rem;
+background:#000;
+border-radius:8px;
+text-decoration:none;
+font-weight:bold;
+}
+
+.open{color:#00f2ff;}
+.videoBtn{color:#ff00ff;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Government Services Dashboard</h1>
+
+<div class="language">
+<select onchange="changeLanguage()" id="lang">
+<option value="en">English</option>
+<option value="ta">Tamil</option>
+<option value="hi">Hindi</option>
+<option value="te">Telugu</option>
+<option value="ml">Malayalam</option>
+<option value="kn">Kannada</option>
+</select>
+</div>
+
+<div class="search">
+<input type="text" id="searchInput" placeholder="Search services..." onkeyup="searchServices()">
+</div>
+</header>
+
+<section class="services">
+<div class="grid" id="servicesGrid"></div>
+</section>
+
+<script>
+
+let language="en";
+
+const services=[
+
+{icon:"🆔",title:{en:"Aadhaar Services",ta:"ஆதார் சேவைகள்",hi:"आधार सेवाएं",te:"ఆధార్ సేవలు",ml:"ആധാർ സേവനങ്ങൾ",kn:"ಆಧಾರ್ ಸೇವೆಗಳು"},link:"https://myaadhaar.uidai.gov.in/",video:"https://www.youtube.com/results?search_query=how+to+apply+aadhaar+online"},
+
+{icon:"💳",title:{en:"PAN Card",ta:"பான் கார்டு",hi:"पैन कार्ड",te:"పాన్ కార్డ్",ml:"പാൻ കാർഡ്",kn:"ಪ್ಯಾನ್ ಕಾರ್ಡ್"},link:"https://www.pan.utiitsl.com/PAN/",video:"https://www.youtube.com/results?search_query=how+to+apply+pan+card+online+india"},
+
+{icon:"🗳️",title:{en:"Voter ID",ta:"வாக்காளர் அட்டை",hi:"मतदाता पहचान पत्र",te:"ఓటర్ ఐడి",ml:"വോട്ടർ ഐഡി",kn:"ಮತದಾರ ಗುರುತಿನ ಚೀಟಿ"},link:"https://eci.gov.in/",video:"https://www.youtube.com/results?search_query=voter+id+apply+online+india"},
+
+{icon:"📄",title:{en:"Passport",ta:"பாஸ்போர்ட்",hi:"पासपोर्ट",te:"పాస్‌పోర్ట్",ml:"പാസ്പോർട്ട്",kn:"ಪಾಸ್‌ಪೋರ್ಟ್"},link:"https://www.passportindia.gov.in/",video:"https://www.youtube.com/results?search_query=passport+apply+online+india"},
+
+{icon:"📂",title:{en:"DigiLocker",ta:"டிஜிலாக்கர்",hi:"डिजीलॉकर",te:"డిజిలాకర్",ml:"ഡിജിലോക്കർ",kn:"ಡಿಜಿಲಾಕರ್"},link:"https://www.digilocker.gov.in/",video:"https://www.youtube.com/results?search_query=digilocker+india+how+to+use"},
+
+{icon:"💰",title:{en:"GST Portal",ta:"ஜிஎஸ்டி போர்டல்",hi:"जीएसटी पोर्टल",te:"జీఎస్టీ పోర్టల్",ml:"ജിഎസ്ടി പോർട്ടൽ",kn:"ಜಿಎಸ್ಟಿ ಪೋರ್ಟಲ್"},link:"https://www.gst.gov.in/",video:"https://www.youtube.com/results?search_query=gst+registration+india"},
+
+{icon:"🎓",title:{en:"Scholarships",ta:"உதவித்தொகை",hi:"छात्रवृत्ति",te:"విద్యార్థి వేతనాలు",ml:"സ്കോളർഷിപ്പുകൾ",kn:"ವಿದ್ಯಾರ್ಥಿವೇತನ"},link:"https://scholarships.gov.in/",video:"https://www.youtube.com/results?search_query=national+scholarship+portal+apply"},
+
+{icon:"🏳️‍⚧️",title:{en:"Transgender ID Portal",ta:"திருநங்கை அடையாள அட்டை",hi:"ट्रांसजेंडर आईडी पोर्टल",te:"ట్రాన్స్‌జెండర్ ఐడి పోర్టల్",ml:"ട്രാൻസ്‌ജെൻഡർ ഐഡി പോർട്ടൽ",kn:"ಟ್ರಾನ್ಸ್‌ಜೆಂಡರ್ ಐಡಿ ಪೋರ್ಟಲ್"},link:"https://transgender.dosje.gov.in/Applicant/HomeN",video:"https://www.youtube.com/results?search_query=transgender+id+card+india+apply"},
+
+{icon:"🚀",title:{en:"Startup India",ta:"ஸ்டார்ட்அப் இந்தியா",hi:"स्टार्टअप इंडिया",te:"స్టార్టప్ ఇండియా",ml:"സ്റ്റാർട്ടപ്പ് ഇന്ത്യ",kn:"ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ"},link:"https://www.startupindia.gov.in/",video:"https://www.youtube.com/results?search_query=startup+india+registration"},
+
+{icon:"🌾",title:{en:"Agriculture Services",ta:"வேளாண்மை சேவைகள்",hi:"कृषि सेवाएं",te:"వ్యవసాయ సేవలు",ml:"കൃഷി സേവനങ്ങൾ",kn:"ಕೃಷಿ ಸೇವೆಗಳು"},link:"https://agricoop.nic.in/",video:"https://www.youtube.com/results?search_query=agriculture+schemes+india"},
+
+{icon:"🚆",title:{en:"IRCTC Rail Services",ta:"ரயில் சேவைகள்",hi:"रेल सेवाएं",te:"రైలు సేవలు",ml:"റെയിൽ സേവനങ്ങൾ",kn:"ರೈಲು ಸೇವೆಗಳು"},link:"https://www.irctc.co.in/",video:"https://www.youtube.com/results?search_query=book+train+ticket+irctc"},
+
+{icon:"🚗",title:{en:"Driving Licence",ta:"ஓட்டுநர் உரிமம்",hi:"ड्राइविंग लाइसेंस",te:"డ్రైవింగ్ లైసెన்ஸ்",ml:"ഡ്രൈവിംഗ് ലൈസൻസ്",kn:"ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್"},link:"https://parivahan.gov.in/",video:"https://www.youtube.com/results?search_query=driving+licence+apply+online+india"},
+
+{icon:"⚖️",title:{en:"e-Courts",ta:"இ-நீதிமன்றம்",hi:"ई-कोर्ट्स",te:"ఈ-కోర్ట్స్",ml:"ഇ-കോടതികൾ",kn:"ಇ-ಕೋರ್ಟ್‌ಗಳು"},link:"https://ecourts.gov.in/",video:"https://www.youtube.com/results?search_query=ecourts+case+status+india"},
+
+{icon:"🏥",title:{en:"Ayushman Bharat",ta:"ஆயுஷ்மான் பாரத்",hi:"आयुष्मान भारत",te:"ఆయుష్మాన్ భారత్",ml:"ആയുഷ്മാൻ ഭാരത്",kn:"ಆಯುಷ್ಮಾನ್ ಭಾರತ"},link:"https://pmjay.gov.in/",video:"https://www.youtube.com/results?search_query=ayushman+bharat+apply"},
+
+{icon:"🏛️",title:{en:"Tamil Nadu e-Sevai",ta:"தமிழ்நாடு இ-சேவை",hi:"तमिलनाडु ई-सेवा",te:"తమిళనాడు ఈ-సేవ",ml:"തമിഴ്നാട് ഇ-സേവ",kn:"ತಮಿಳುನಾಡು ಇ-ಸೇವ"},link:"https://www.tnesevai.tn.gov.in/",video:"https://www.youtube.com/results?search_query=tn+esevai+services"},
+
+{icon:"🌾",title:{en:"PM Kisan",ta:"பிஎம் கிசான்",hi:"पीएम किसान",te:"పీఎం కిసాన్",ml:"പി.എം കിസാൻ",kn:"ಪಿಎಂ ಕಿಸಾನ್"},link:"https://pmkisan.gov.in/",video:"https://www.youtube.com/results?search_query=pm+kisan+registration"},
+
+{icon:"🎓",title:{en:"TNGASA Admission",ta:"TNGASA சேர்க்கை",hi:"टीएनजीएएसए प्रवेश",te:"టీఎన్జీఏఎస్‌ఏ అడ్మிஷన్",ml:"ടിഎൻജിഎസഎ പ്രവേശനം",kn:"ಟಿಎನ್‌ಜಿಎಎಸ್‌ಎ ಪ್ರವೇಶ"},link:"https://www.tngasa.in/",video:"https://www.youtube.com/results?search_query=tngasa+admission+process"},
+
+{icon:"👷",title:{en:"EPFO Services",ta:"EPFO சேவைகள்",hi:"ईपीएफओ सेवाएं",te:"ఈపీఎఫ్ఓ సేవలు",ml:"ഇപിഎഫ്ഒ സേവനങ്ങൾ",kn:"ಇಪಿಎಫ್ಒ ಸೇವೆಗಳು"},link:"https://www.epfindia.gov.in/",video:"https://www.youtube.com/results?search_query=epfo+pf+withdrawal"},
+
+{icon:"👴",title:{en:"Central Pension Portal",ta:"மத்திய ஓய்வூதியம்",hi:"केंद्रीय पेंशन पोर्टल",te:"కేంద్ర పెన్షన్ పోర్టల్",ml:"കേന്ദ്ര പെൻഷൻ പോർട്ടൽ",kn:"ಕೇಂದ್ರ ಪಿಂಚಣಿ ಪೋರ್ಟಲ್"},link:"https://dotpension.gov.in/Login/Index",video:"https://www.youtube.com/results?search_query=central+pension+portal+india"},
+
+{icon:"📢",title:{en:"MyScheme Portal",ta:"என் திட்டம் போர்டல்",hi:"मायस्कीम पोर्टल",te:"మైస్కీమ్ పోర్టల్",ml:"മൈസ്കീം പോർട്ടൽ",kn:"ಮೈಸ್ಕೀಮ್ ಪೋರ್ಟಲ್"},link:"https://www.myscheme.gov.in/",video:"https://www.youtube.com/results?search_query=myscheme+portal+india+how+to+apply"},
+
+{icon:"🏥",title:{en:"CMC Health Enrollment",ta:"CMC சுகாதார பதிவு",hi:"सीएमसी स्वास्थ्य पंजीकरण",te:"సీఎంసీ ఆరోగ్య నమోదు",ml:"സിഎംസീ ആരോഗ്യ രജിസ്ട്രേഷൻ",kn:"ಸಿಎಮ್‌ಸಿ ಆರೋಗ್ಯ ನೋಂದಣಿ"},link:"https://docs.cmchistn.com/entrollement/EnrolmentForm",video:"https://www.youtube.com/results?search_query=cmc+health+enrollment+india"},
+
+{icon:"🏠",title:{en:"PMAY Eligibility Check",ta:"PMAY தகுதி சரிபார்ப்பு",hi:"पीएमएवाई पात्रता जांच",te:"పీఎంఏవై అర్హత తనిఖీ",ml:"പിഎംഎവൈ യോഗ്യത പരിശോധിക്കുക",kn:"ಪಿಎಂಎವೈ ಅರ್ಹತೆ ಪರಿಶೀಲನೆ"},link:"https://pmaymis.gov.in/PMAYMIS2_2024/PMAY_SURVEY/EligiblityCheck.aspx",video:"https://www.youtube.com/results?search_query=pmay+eligibility+check+india"}
+
+];
+
+const grid=document.getElementById("servicesGrid");
+
+function loadServices(){
+grid.innerHTML="";
+services.forEach(service=>{
+const card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<div class="icon">${service.icon}</div>
+<div class="title">${service.title[language] || service.title["en"]}</div>
+<a class="open" href="${service.link}" target="_blank">Open Service</a><br>
+<a class="videoBtn" href="${service.video}" target="_blank">Guidance Video</a>
+`;
+
+card.onclick=function(){
+let allCards=document.getElementsByClassName("card");
+for(let i=0;i<allCards.length;i++){
+allCards[i].classList.remove("active");
+}
+this.classList.add("active");
+};
+
+grid.appendChild(card);
+});
+}
+
+function changeLanguage(){
+language=document.getElementById("lang").value;
+loadServices();
+}
+
+function searchServices(){
+let input=document.getElementById("searchInput").value.toLowerCase();
+let cards=document.getElementsByClassName("card");
+
+for(let i=0;i<cards.length;i++){
+let title=cards[i].querySelector(".title").innerText.toLowerCase();
+cards[i].style.display=title.includes(input)?"block":"none";
+}
+}
+
+loadServices();
+
+</script>
+
+</body>
+</html>
